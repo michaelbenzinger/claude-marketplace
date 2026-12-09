@@ -1,0 +1,8 @@
+{
+  "name": "progressive-report",
+  "description": "Reports in up to three levels of detail: a top level you skim in seconds, with explanation you open piece by piece. Renders to a self-contained HTML page.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Michael Benzinger"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "michaelbenzinger",
+  "owner": {
+    "name": "Michael Benzinger"
+  },
+  "metadata": {
+    "description": "Claude skills that help get work done."
+  },
+  "plugins": [
+    {
+      "name": "text-me",
+      "source": "./plugins/text-me",
+      "description": "Claude replies like a text message: one to three plain sentences, details only when you ask.",
+      "category": "productivity"
+    },
+    {
+      "name": "pr-walkthrough",
+      "source": "./plugins/pr-walkthrough",
+      "description": "Work through a PR's unresolved review comments one at a time, with each change, commit, reply and resolve waiting on your approval.",
+      "category": "development"
+    },
+    {
+      "name": "progressive-report",
+      "source": "./plugins/progressive-report",
+      "description": "Reports in up to three levels of detail: a top level you skim in seconds, with explanation you open piece by piece. Renders to a self-contained HTML page.",
+      "category": "productivity"
+    }
+  ]
+}

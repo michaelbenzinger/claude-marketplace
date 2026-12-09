@@ -1,0 +1,8 @@
+{
+  "name": "text-me",
+  "description": "Claude replies like a text message: one to three plain sentences, details only when you ask.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Michael Benzinger"
+  }
+}

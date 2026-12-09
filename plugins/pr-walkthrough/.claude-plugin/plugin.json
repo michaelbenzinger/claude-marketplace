@@ -1,0 +1,8 @@
+{
+  "name": "pr-walkthrough",
+  "description": "Work through a PR's unresolved review comments one at a time, with each change, commit, reply and resolve waiting on your approval.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Michael Benzinger"
+  }
+}
