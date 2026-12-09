@@ -110,7 +110,7 @@ python3 "<this skill's folder>/scripts/render_report.py" report.md --title "Plan
 ```
 
 - It writes `report.html` next to the Markdown (or `-o PATH`) and prints the path. `--open` opens it in the default browser. Without `--title`, a leading `# Heading` becomes the title.
-- The page is self-contained (inline CSS and JS, no network) and follows the reader's light or dark setting. Clicking a group opens its detail; Esc goes back; "Show all" lays every level out in place as an indented outline, which is also how it prints.
+- The page is self-contained (inline CSS and JS, no network) and follows the reader's light or dark setting. A small plus sign marks each group with detail and turns 45° into an x while it's open. Clicking a group opens its detail; Esc goes back. Printed, every level is laid out in place as an indented outline.
 - Save it somewhere the user will find it: next to the work it's about, or a temp folder when it's throwaway. Tell the user the path in one line.
 
 **Markdown.** When the user prefers plain text, or the HTML can't be opened where they are: save the `.md` file and tell them where it is, or paste it in your reply inside a code block so the tabs survive. Say that the indented lines are optional detail.

@@ -3,7 +3,8 @@
 
 The top level shows as the page. A group of lines with detail under it can be clicked:
 detail 1 opens as a sheet laid over the page, and detail 2 as a small card by the group.
-"Show all" lays every level out in place, indented, which is also how the page prints.
+A small plus sign marks each group with detail, and turns into an x while it's open.
+When printed, every level is laid out in place, indented.
 
 Usage:
     render_report.py REPORT.md [-o OUT.html] [--title TITLE] [--open]
@@ -20,7 +21,6 @@ import re
 import subprocess
 import sys
 import webbrowser
-from datetime import date
 from pathlib import Path
 
 FENCE = re.compile(r"^\s*```")
@@ -272,15 +272,14 @@ CSS = r"""
 *{box-sizing:border-box}
 html{background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 body{margin:0}
-main{max-width:46rem;margin:0 auto;padding:3rem 1.5rem 6rem}
-header.top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-bottom:1px solid var(--rule);margin-bottom:1.5rem;padding-bottom:.75rem}
+main{max-width:46rem;margin:0 auto;padding:3rem 1.75rem 6rem}
+header.top{border-bottom:1px solid var(--rule);margin-bottom:1.5rem;padding-bottom:.75rem}
 h1{font-size:1.6rem;line-height:1.25;margin:0}
-.meta{color:var(--muted);font-size:.85rem;white-space:nowrap}
-.hint{color:var(--muted);font-size:.85rem;margin:-.75rem 0 1.5rem}
-button.toggle{font:inherit;font-size:.85rem;color:var(--accent);background:none;border:1px solid var(--rule);border-radius:6px;padding:.2rem .6rem;cursor:pointer}
 .group{margin:0 0 1.1rem;border-radius:8px;padding:.15rem .6rem;margin-left:-.6rem;margin-right:-.6rem;position:relative}
 .group>:first-child{margin-top:0}.group>:last-child{margin-bottom:0}
-.more{cursor:pointer;border-left:3px solid var(--accent);border-top-left-radius:0;border-bottom-left-radius:0}
+.more{cursor:pointer}
+.more::before{content:"";position:absolute;left:-1.1rem;top:0;bottom:0;margin:auto 0;width:.75rem;height:.75rem;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.25v9.5M1.25 6h9.5' stroke='%23000' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.25v9.5M1.25 6h9.5' stroke='%23000' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s ease}
+.more.open::before{transform:rotate(45deg)}
 .more:hover,.more:focus-visible{background:var(--tint);outline:none}
 .more.open{background:var(--tint)}
 .more>.detail{display:none}
@@ -302,19 +301,17 @@ table{border-collapse:collapse;font-size:.92rem}
 th,td{border:1px solid var(--rule);padding:.35rem .6rem;text-align:left;vertical-align:top}
 th{background:var(--tint)}
 .overlay{position:fixed;inset:0;background:rgba(10,12,16,.35);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:3rem 1rem}
-.sheet{background:var(--paper);max-width:44rem;width:100%;border-radius:12px;box-shadow:var(--shadow);padding:1.5rem 1.75rem 2rem}
+.sheet{background:var(--paper);max-width:44rem;width:100%;border-radius:12px;box-shadow:var(--shadow);padding:1.75rem 2.75rem 2.5rem}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
 .stamp{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.close{font:inherit;font-size:.85rem;background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;padding:.2rem .6rem;cursor:pointer}
+.close{font:inherit;font-size:.85rem;background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;padding:.2rem .6rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+kbd{font:.7rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:.15rem .3rem}
+@media (max-width:36rem){.sheet{padding:1.25rem 2rem 2rem}}
 .about{margin:0 0 1.25rem;font-style:italic}
 .card{position:absolute;z-index:20;background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:.8rem 1rem 1rem;width:min(30rem,calc(100vw - 2rem));font-size:.92rem}
 .card .sheet-head{margin-bottom:.4rem}
 .scrim{position:fixed;inset:0;z-index:15}
-body.all .hint{visibility:hidden}
-body.all .more{cursor:default;background:none}
-body.all .more>.detail{display:block;margin:.6rem 0 .2rem 1.2rem;padding-left:.9rem;border-left:2px dashed var(--rule)}
-body.all .detail .more{border-left-color:var(--muted)}
-@media print{button.toggle,.hint{display:none}.more{border-left:0}.more>.detail{display:block!important;margin:.4rem 0 .2rem 1.2rem;padding-left:.9rem;border-left:2px dashed var(--rule)}.overlay,.card,.scrim{display:none!important}}
+@media print{.more::before{display:none}.more>.detail{display:block!important;margin:.4rem 0 .2rem 1.2rem;padding-left:.9rem;border-left:2px dashed var(--rule)}.overlay,.card,.scrim{display:none!important}}
 """
 
 JS = r"""
@@ -338,7 +335,7 @@ JS = r"""
   function head(label, onClose) {
     const h = document.createElement('div'); h.className = 'sheet-head';
     const s = document.createElement('span'); s.className = 'stamp'; s.textContent = label;
-    const b = document.createElement('button'); b.className = 'close'; b.type = 'button'; b.textContent = 'Back'; b.addEventListener('click', onClose);
+    const b = document.createElement('button'); b.className = 'close'; b.type = 'button'; b.innerHTML = 'Back <kbd>Esc</kbd>'; b.addEventListener('click', onClose);
     h.append(s, b); return h;
   }
   function openLayer(g) {
@@ -359,7 +356,7 @@ JS = r"""
     scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.addEventListener('click', closeCard);
     card = document.createElement('aside'); card.className = 'card';
     const content = document.createElement('div'); content.innerHTML = detailOf(g).innerHTML;
-    const h = head('Fine print', closeCard); h.querySelector('.close').textContent = '×';
+    const h = head('Fine print', closeCard);
     card.append(h, content);
     const host = layer || body;
     host.append(scrim, card);
@@ -374,7 +371,6 @@ JS = r"""
   function wire(root) {
     root.querySelectorAll('.more').forEach((g) => {
       const open = (e) => {
-        if (body.classList.contains('all')) return;
         if (e && (e.target.closest('a') || !getSelection().isCollapsed)) return;
         if (e) e.stopPropagation();
         g.dataset.kind === 'layer' ? openLayer(g) : openCard(g);
@@ -385,22 +381,12 @@ JS = r"""
   }
   wire(document.querySelector('#report'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (card) closeCard(); else closeLayer(); } });
-  const toggle = document.querySelector('button.toggle');
-  if (toggle) toggle.addEventListener('click', () => {
-    closeLayer();
-    const all = body.classList.toggle('all');
-    toggle.textContent = all ? 'Show top level' : 'Show all';
-  });
 })();
 """
 
 
 def page(body: str, title: str) -> str:
     content = render_level(body, 1)
-    today = date.today()
-    layered = 'class="group more"' in content
-    toggle = '<button class="toggle" type="button">Show all</button>' if layered else ""
-    hint = '<p class="hint">Click a marked group for more detail. Esc goes back.</p>' if layered else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -411,8 +397,7 @@ def page(body: str, title: str) -> str:
 </head>
 <body>
 <main>
-<header class="top"><h1>{html.escape(title)}</h1><span class="meta">{today:%B} {today.day}, {today:%Y} {toggle}</span></header>
-{hint}
+<header class="top"><h1>{html.escape(title)}</h1></header>
 <div id="report">
 {content}
 </div>
