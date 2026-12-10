@@ -24,6 +24,12 @@
       "source": "./plugins/progressive-report",
       "description": "Reports in up to three levels of detail: a top level you skim in seconds, with explanation you open piece by piece. Renders to a self-contained HTML page.",
       "category": "productivity"
+    },
+    {
+      "name": "draft-pr",
+      "source": "./plugins/draft-pr",
+      "description": "Opens a draft PR whose description a reviewer can scrutinize: what changes and why up top, then the cause, tradeoffs and risks they might miss in the diff.",
+      "category": "development"
     }
   ]
 }
