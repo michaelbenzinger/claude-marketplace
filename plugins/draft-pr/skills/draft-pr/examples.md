@@ -1,6 +1,6 @@
 # Examples
 
-All examples are for Pantry, a made-up recipe-sharing app. They run from the smallest change to the largest, then one bad description.
+All examples are for Pantry, a made-up recipe-sharing app. They run from the smallest change to the largest, then two bad descriptions: one too vague to review, one that only lists files.
 
 ## 1. Tiny fix
 
@@ -13,16 +13,37 @@ fix(Search): keep the query when clearing filters
 Clearing filters on the search page no longer wipes what the person typed.
 
 ## Details
-The Clear button reset the whole form instead of only the filters.
+The Clear button called `form.reset()`, which also cleared the `q` field. It now resets only the filter fields and leaves `q` alone.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ````
 
-Why it works: two sentences for a three-line change. Nothing in the diff would surprise a reviewer, so nothing else is said.
+Why it works: one sentence on what users see, one on the code. A reviewer knows exactly which call to look for in the diff, and nothing else is said because nothing else would surprise them.
 
-## 2. A bug with history
+## 2. A crash with a precise cause
 
-A small fix whose cause is an earlier PR, with one edge case worth stating.
+````markdown
+fix(MealPlan): stop the week view crashing after a recipe is deleted
+
+## Summary
+Deleting a recipe no longer breaks the meal plan for anyone who had it planned. The deleted day now shows "Recipe removed" with a button to pick another.
+
+## Details
+Deleting a recipe leaves its meal plan entries behind, and their `recipe` association is then `nil`. The week view rendered `entry.recipe.title` for every entry, so one orphaned entry raised `NoMethodError` and took down the whole page.
+
+Entries now render a "Recipe removed" state when `entry.recipe` is `nil`. I kept the orphaned entries instead of deleting them with the recipe (`dependent: :destroy`), because the planned date and servings are still useful when the person picks a replacement.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+````
+
+Why it works:
+- The Summary tells anyone what users saw and what they'll see now.
+- Details names the exact value (`entry.recipe` is `nil`) and the exact call that fails (`entry.recipe.title`), so a reviewer can verify the fix covers every place that call is made.
+- It answers the obvious alternative, deleting the entries with the recipe, before a reviewer asks.
+
+## 3. A bug with history
+
+A small fix whose cause is an earlier PR.
 
 ````markdown
 fix(Collections): don't make private recipes public when merging
@@ -31,7 +52,9 @@ fix(Collections): don't make private recipes public when merging
 Merging two collections no longer makes the private recipes in one of them visible to followers of the other.
 
 ## Details
-Since #412, merging keeps every recipe from both collections, but each recipe kept the visibility of the collection it landed in, not the one it came from. Merging a private "Drafts" collection into a public one published the drafts. Now each recipe keeps its own visibility, and a merge into a private collection changes nothing.
+#412 changed `Collection#merge!` to move every recipe into the target collection, and set each moved recipe's `visibility` to `target.visibility`. Merging a private "Drafts" collection into a public one published the drafts.
+
+Moved recipes now keep their own `visibility`. A merge into a private collection still changes nothing, because private collections hide every recipe regardless of its own setting.
 
 ## Issue
 [PAN-208](https://example.com/issues/PAN-208)
@@ -40,25 +63,8 @@ Since #412, merging keeps every recipe from both collections, but each recipe ke
 ````
 
 Why it works:
-- The Summary alone tells a product manager what was wrong for users.
-- Details names the PR that led to it, so the reviewer can check that the fix doesn't undo what #412 was for.
-- "a merge into a private collection changes nothing" answers the first question a reviewer would ask.
-
-## 3. Several crash sites, one cause
-
-````markdown
-fix(Recipes): show a placeholder for recipes without a photo
-
-## Summary
-The recipe card, print view and share sheet no longer crash on recipes imported without a photo; they show the placeholder image instead.
-
-## Details
-The importer added in #388 accepts recipes with no photo, but these three places assumed every recipe has one (errors PANTRY-3F1, -3F4, -3G0). Each now falls back to the placeholder the editor already uses.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-````
-
-Why it works: one Summary sentence covers all three places by what the user sees. Details gives the shared cause once instead of repeating it per file, and the error IDs let the reviewer confirm the fix matches the reports. Tests aren't mentioned, because nothing about them is unusual.
+- Details names the PR, method and assignment that caused it, so the reviewer can check the fix doesn't undo what #412 was for.
+- The last sentence answers the first question a reviewer would ask: does the opposite merge leak anything?
 
 ## 4. A schedule change with one callout
 
@@ -72,14 +78,14 @@ chore(Digest): send the weekly digest on Sunday evening
 **The weekly digest moves from Monday morning to Sunday evening.** Most people plan the week's meals on Sunday, and Monday's digest arrived after they'd already shopped.
 
 ## Details
-The digest job's schedule changes from Monday 7am to Sunday 5pm. It still runs in each subscriber's own time zone, so nobody gets it in the middle of the night.
+The `WeeklyDigestJob` cron entry changes from Monday 07:00 to Sunday 17:00. It still enqueues one job per time zone and runs at that local time, so nobody gets it in the middle of the night.
 
-The "new this week" window moves with it and now ends Sunday afternoon, so recipes posted Sunday evening show up in the following week's digest instead of being skipped.
+The "new this week" query used a fixed Monday-to-Monday window. It now ends at the run time, so recipes posted Sunday evening land in the following week's digest instead of falling between two windows.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ````
 
-Why it works: the callout holds the one side effect nobody would spot in a one-line schedule change. Details answers the two questions a reviewer would ask (time zones, and whether any recipes fall through the gap) before anyone has to comment.
+Why it works: the callout holds the one side effect nobody would spot in a one-line cron change. Details names the job and the query window, the two things a reviewer needs to check that no recipe is skipped or sent twice.
 
 ## 5. A feature, stacked on another PR
 
@@ -92,16 +98,16 @@ feat(MealPlan): suggest a swap when a recipe conflicts with a guest's allergy
 ## Summary
 **When a host adds a recipe to a meal plan and a guest is allergic to one of its ingredients, Pantry now offers a similar recipe without it.** Hosts used to find out at the table, or not at all.
 
-## Details
-Right after a recipe is added, we ask #530's endpoint which guests are allergic to its ingredients, and offer the closest match from the host's saved recipes:
-
 > **Swap for Lemon Herb Chicken?**
 > Sam is allergic to peanuts, which are in Satay Chicken.
 > [Keep Satay Chicken] [Swap]
 
-Only recipes with tagged ingredients are checked. Untagged ones, about a fifth of saved recipes, never prompt; tagging them is a separate project. There's no feature flag: the prompt only appears when a guest has an allergy on file, which few hosts have set up yet.
+## Details
+After an entry is saved, the client calls #530's `GET /allergies/conflicts` with the recipe's ingredient tags and the plan's guest IDs. If any guest conflicts, `findSwap` picks the host's saved recipe with the most tags in common that has none of the conflicting allergens, and the prompt offers it.
 
-Analytics records when the prompt is shown, accepted and dismissed.
+- Only tagged ingredients are checked. Untagged recipes, about a fifth of saved ones, never prompt; tagging them is a separate project.
+- There's no feature flag: the prompt needs a guest with an allergy on file, which few hosts have set up yet.
+- The check runs after save, not before, so a slow or failed lookup never blocks adding a recipe.
 
 ### Before
 Adding a recipe never mentioned allergies.
@@ -117,11 +123,30 @@ Adding a recipe never mentioned allergies.
 
 Why it works:
 - The callout carries the merge order, the one thing that breaks if missed.
-- The quoted prompt shows the reviewer exactly what users will see, which is hard to picture from the component code.
-- Details states the two judgment calls a reviewer would question: untagged recipes are left out, and there's no flag, each with its reason.
-- It skips the list of components, hooks and helpers. A reviewer who wants those reads the diff.
+- The Summary shows exactly what users will see; Details explains how the swap is chosen, by name (`findSwap`) and by rule.
+- The bullets are the three judgment calls a reviewer would question, each with its reason.
+- It skips the list of components and hooks. The diff shows those.
 
-## Bad: the same change as example 2
+## Bad: too vague to review (the same change as example 2)
+
+````markdown
+fix(MealPlan): fix meal plan error
+
+## Summary
+Fixes an issue where some users saw an error on the meal plan page.
+
+## Details
+Deleted recipes could cause problems in the meal plan. This PR handles that case so the page loads correctly and shows a helpful message instead.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+````
+
+What it costs the reviewer:
+- "Some users" and "an error" hide who was affected and how badly: the whole page crashed for anyone with the recipe planned.
+- "Could cause problems" doesn't say what was `nil` or which call failed, so the reviewer can't check whether the fix covers every place `entry.recipe` is read.
+- It never mentions keeping the orphaned entries, the one decision a reviewer would want to weigh in on.
+
+## Bad: a file list (the same change as example 3)
 
 ````markdown
 fix(Collections): fix merge visibility bug
@@ -130,20 +155,17 @@ fix(Collections): fix merge visibility bug
 This PR fixes a bug in `CollectionMerger` where the `visibility` attribute was being incorrectly assigned during the `merge!` method, which was causing issues for some users in certain situations.
 
 ## Details
-- Updated `app/services/collection_merger.rb` to use `recipe.visibility` instead of `target.visibility`
-- Updated `spec/services/collection_merger_spec.rb`
+- Updated `app/models/collection.rb` to use `recipe.visibility` instead of `target.visibility`
+- Updated `spec/models/collection_spec.rb`
 - Added tests for the new behavior
 - Refactored `merge!` for readability
 - No breaking changes
-
-Note: should be fine to deploy anytime.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ````
 
 What it costs the reviewer:
-- The Summary describes code, not people. A product manager can't tell that private drafts were being published, which is the whole reason the PR matters.
-- "Some users in certain situations" hides who was affected; the reviewer can't judge severity.
-- The file list repeats what the diff shows, and "added tests" and "no breaking changes" are true of most PRs.
-- "Refactored `merge!` for readability" is buried as a bullet, but it's the line that most changes how closely the reviewer must read. It deserves a sentence on what moved and why, or its own PR.
+- The Summary describes code, not people. Nobody can tell that private drafts were being published, which is the whole reason the PR matters.
+- The file list repeats the diff, and "added tests" and "no breaking changes" are true of most PRs.
+- "Refactored `merge!` for readability" is buried as a bullet, but it's what most changes how closely the reviewer must read. It deserves a sentence on what moved and why, or its own PR.
 - It never says this came from #412, so the reviewer can't check the fix keeps what #412 was for.

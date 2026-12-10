@@ -28,7 +28,7 @@
     {
       "name": "draft-pr",
       "source": "./plugins/draft-pr",
-      "description": "Opens a draft PR whose description a reviewer can scrutinize: what changes and why up top, then the cause, tradeoffs and risks they might miss in the diff.",
+      "description": "Opens a draft PR whose description is written for the developer reviewing it: what users see change, then the technical cause, the fix, and the risks they might miss in the diff.",
       "category": "development"
     }
   ]

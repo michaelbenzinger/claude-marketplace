@@ -7,7 +7,7 @@ A collection of Claude skills that help get work done.
 - `text-me`: replies like a text message, in one to three plain sentences.
 - `pr-walkthrough`: works through a PR's review comments one at a time, waiting on your approval for each change. Needs the GitHub CLI.
 - `progressive-report`: writes reports in layers you dig into, rendered as an HTML page. Needs `python3` for the default HTML format.
-- `draft-pr`: opens a draft PR with a description written for the reviewer: what changes and why, then only what they'd otherwise miss. Needs the GitHub CLI.
+- `draft-pr`: opens a draft PR with a description written for the developer reviewing it: what users see change, then the technical cause and fix. Needs the GitHub CLI.
 
 ## Install
 

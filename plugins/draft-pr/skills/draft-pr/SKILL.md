@@ -1,6 +1,6 @@
 ---
 name: draft-pr
-description: Create a draft pull request for the current branch, with a description written for the human reviewer: what changes, and what they might miss in the diff. Use when the user asks to open, create or draft a PR.
+description: Create a draft pull request for the current branch, with a description written for the developer reviewing it: what users see change, then the technical cause and fix. Use when the user asks to open, create or draft a PR.
 argument-hint: [base-branch] [issue-id-or-url]
 ---
 
@@ -16,11 +16,14 @@ Create a draft PR. `$ARGUMENTS` may hold a base branch (default `main`) and an i
 
 ## The description
 
-The reader is a reviewer who will scrutinize the description and then the diff, where some things are easy to miss. Tell them what changes, then point out what the diff alone won't make obvious.
+The reader is a developer reviewing the PR. They read the description first, then the diff, where some things are easy to miss. Give them both halves: what users see change, and the technical story in terms of the code. Leave out what the diff already shows plainly: file lists, every renamed variable, a line-by-line walkthrough.
 
 - **Title**: conventional commit, `type(Scope): 4-7 words`. Types: fix, feat, chore, refactor, test, docs, ci.
-- **`## Summary`**: what changes for users and why, in 1-3 sentences a product manager could read alone. Lead with behavior, not mechanism. On a big PR, bold the first sentence.
-- **`## Details`**: the cause (and its history, when an earlier change led to it), then the approach in plain words, then anything from the list below that passes the test. Name a file, function or field only when it is the point.
+- **`## Summary`**: what changes for users and why, in 1-3 sentences. Lead with behavior, not mechanism. For a change users can't see (CI, refactors, tooling), say what changes for developers. On a big PR, bold the first sentence.
+- **`## Details`**: the technical cause, then the fix, then anything from the list below that passes the test.
+  - **Cause**: what the code did wrong, concretely enough that a developer could explain the bug to a teammate. Name the object, value and call that fail: "after a recipe is deleted, `entry.recipe` is `null`, and the week view reads `entry.recipe.title`", not "deleted recipes caused an error". Add its history when an earlier change led to it.
+  - **Fix**: the mechanism and why this approach over the obvious alternative. Name the key types, functions, fields and values a reviewer needs to follow it.
+  - Name a file only when where the change lives is itself the point.
 - **Callout**: put a `> [!IMPORTANT]` or `> [!NOTE]` above Summary only for the one thing a reviewer must not miss, like merge order or a do-not-merge. Rarely more than one.
 - **Before / After**: only for visible changes. Leave placeholders for screenshots the user will add.
 - **Issue**: if one was given, end with `## Issue` holding only its link (or the tracker's own heading, like `## Linear`).
@@ -32,10 +35,11 @@ The reader is a reviewer who will scrutinize the description and then the diff, 
 
 Write in plain, short sentences in the user's voice. No run-ons cramming in extra facts, no hedging, no restating the title.
 
-See [examples.md](examples.md) for good descriptions at several sizes and one bad one. Read it before writing.
+See [examples.md](examples.md) for good descriptions at several sizes and two bad ones. Read it before writing.
 
 ## Reread
 
-1. Read only the Summary. Would a product manager know what's different?
-2. Is anything missing that would surprise the reviewer? Is anything there they wouldn't miss? Cut it.
-3. Is the length proportional to the change?
+1. Read only the Summary. Would someone know what users see differently?
+2. Read only Details. Could a developer explain the cause and the fix without opening the diff?
+3. Is anything missing that would surprise the reviewer? Is anything there they wouldn't miss? Cut it.
+4. Is the length proportional to the change?
